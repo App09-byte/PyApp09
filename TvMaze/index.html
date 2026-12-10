@@ -636,7 +636,7 @@
         </label>
       </div>
       <p class="search-message" id="search-message" role="status" aria-live="polite">
-        Enter a title or choose a genre or minimum rating to browse.
+        Search by title, or select a genre or rating to browse without a title.
       </p>
       <div class="search-results" id="search-results" role="region" aria-label="TV show search results" hidden></div>
     </div>
@@ -961,6 +961,11 @@
     function applySearchFilters() {
       const genre = genreFilter.value;
       const minimumRating = Number(ratingFilter.value) || 0;
+      const collectionGenres = new Set(favorites.flatMap(show =>
+        Array.isArray(show.genres) ? show.genres : []
+      ));
+      const prioritizeCollectionGenres =
+        currentSearchMode === "catalog" && minimumRating > 0 && collectionGenres.size > 0;
       const filteredMatches = currentSearchMatches.filter(({ show }) => {
         const genreMatches = !genre || show.genres?.includes(genre);
         const ratingMatches = !minimumRating ||
@@ -968,9 +973,16 @@
         return genreMatches && ratingMatches;
       });
       if (currentSearchMode === "catalog") {
-        filteredMatches.sort((first, second) =>
-          (second.show.rating?.average || 0) - (first.show.rating?.average || 0)
-        );
+        filteredMatches.sort((first, second) => {
+          const ratingDifference =
+            (second.show.rating?.average || 0) - (first.show.rating?.average || 0);
+          if (!prioritizeCollectionGenres) return ratingDifference;
+          const firstGenreMatches =
+            (first.show.genres || []).filter(item => collectionGenres.has(item)).length;
+          const secondGenreMatches =
+            (second.show.genres || []).filter(item => collectionGenres.has(item)).length;
+          return secondGenreMatches - firstGenreMatches || ratingDifference;
+        });
       }
 
       renderSearchResults(filteredMatches);
@@ -983,9 +995,20 @@
         return;
       }
       const message = currentSearchMode === "catalog"
-        ? `Showing ${filteredMatches.length} of ${currentSearchMatches.length} shows from the first TVMaze catalog page. Choose a show.`
+        ? `Showing ${filteredMatches.length} of ${currentSearchMatches.length} shows from the first TVMaze catalog page.${prioritizeCollectionGenres ? " Prioritized by genres in Your collection." : ""} Choose a show.`
         : `Showing ${filteredMatches.length} of ${currentSearchMatches.length} matches. Choose a show.`;
       setSearchMessage(message);
+    }
+
+    /** Browse automatically when a filter is selected without a title query. */
+    function handleFilterChange() {
+      const hasFilters = Boolean(genreFilter.value || ratingFilter.value);
+      if (!searchInput.value.trim() && hasFilters &&
+          (currentSearchMode !== "catalog" || !currentSearchMatches.length)) {
+        searchForm.requestSubmit();
+        return;
+      }
+      applySearchFilters();
     }
 
     /** Search titles or browse the TVMaze catalog using the selected filters. */
@@ -1240,7 +1263,7 @@
 
     searchForm.addEventListener("submit", handleSearch);
     [genreFilter, ratingFilter].forEach(filter => {
-      filter.addEventListener("change", applySearchFilters);
+      filter.addEventListener("change", handleFilterChange);
     });
     closeDetailsButton.addEventListener("click", closeShowDetails);
     favoriteToggle.addEventListener("click", () => {
