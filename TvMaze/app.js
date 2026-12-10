@@ -18,6 +18,8 @@ async function loadAppConfig() {
     config.apiRoot.trim() &&
     Number.isInteger(config.catalogPage) &&
     config.catalogPage >= 0 &&
+    Number.isInteger(config.catalogPageDelayMs) &&
+    config.catalogPageDelayMs >= 500 &&
     typeof config.favoritesStorageKey === "string" &&
     config.favoritesStorageKey.trim() &&
     positiveInteger(config.topRatedLimit) &&
@@ -74,13 +76,26 @@ const FAVORITES_KEY = APP_CONFIG.favoritesStorageKey;
 const TOP_RATED_LIMIT = APP_CONFIG.topRatedLimit;
 let activeSelection = 0;
 let showCatalogRequest;
+let nextCatalogPage = 0;
 let selectedShow = null;
 let favorites = [];
 let currentSearchMatches = [];
 let currentSearchMode = "title";
 let favoriteStorageError = "";
+let hasMoreCatalogPages = false;
+let catalogBrowseStarted = false;
+let catalogPageLoading = false;
 
 // TVMAZE API ERROR HANDLING: network, HTTP status, and JSON parsing failures.
+/** Preserve HTTP status codes so pagination can recognize the catalog's end. */
+class ApiHttpError extends Error {
+  constructor(status, statusText) {
+    super(`TVMaze API request failed (${status}${statusText ? ` ${statusText}` : ""}).`);
+    this.name = "ApiHttpError";
+    this.status = status;
+  }
+}
+
 /** Fetch TVMaze JSON and distinguish network, HTTP, and response-format errors. */
 async function fetchJson(url) {
   let response;
@@ -92,7 +107,7 @@ async function fetchJson(url) {
   }
 
   if (!response.ok) {
-    throw new Error(`TVMaze API request failed (${response.status} ${response.statusText}).`);
+    throw new ApiHttpError(response.status, response.statusText);
   }
 
   try {
@@ -309,15 +324,31 @@ function removeFavorite(showId) {
 // Search, filtering, and result rendering.
 /** Display matching TVMaze shows and let the user choose the exact series. */
 function renderSearchResults(matches) {
-  searchResults.replaceChildren(
-    ...matches.map(({ show }) => createSearchResult(show))
-  );
-  searchResults.hidden = matches.length === 0;
-  searchInput.setAttribute("aria-expanded", String(matches.length > 0));
+  const scrollTop = searchResults.scrollTop;
+  const results = matches.map(({ show }) => createSearchResult(show));
+  if (currentSearchMode === "catalog" && catalogBrowseStarted && hasMoreCatalogPages) {
+    const moreButton = createElement(
+      "button",
+      "load-more-results",
+      catalogPageLoading
+        ? `Loading page ${nextCatalogPage + 1}…`
+        : currentSearchMatches.length
+          ? "More results"
+          : `Retry page ${nextCatalogPage + 1}`
+    );
+    moreButton.type = "button";
+    moreButton.disabled = catalogPageLoading;
+    moreButton.addEventListener("click", loadNextCatalogPage);
+    results.push(moreButton);
+  }
+  searchResults.replaceChildren(...results);
+  searchResults.scrollTop = scrollTop;
+  searchResults.hidden = results.length === 0;
+  searchInput.setAttribute("aria-expanded", String(results.length > 0));
 }
 
-/** Filter the current title matches or catalog results by genre and rating. */
-function applySearchFilters() {
+/** Return the loaded matches that pass the selected genre and rating filters. */
+function getFilteredMatches() {
   const genre = genreFilter.value;
   const minimumRating = Number(ratingFilter.value) || 0;
   const collectionGenres = new Set(favorites.flatMap(getShowGenres));
@@ -338,18 +369,35 @@ function applySearchFilters() {
         countGenreOverlap(first.show, collectionGenres) || ratingDifference;
     });
   }
+  return { filteredMatches, prioritizeCollectionGenres };
+}
 
+/** Filter the loaded title matches or catalog pages by genre and rating. */
+function applySearchFilters() {
+  const { filteredMatches, prioritizeCollectionGenres } = getFilteredMatches();
   renderSearchResults(filteredMatches);
-  if (!currentSearchMatches.length) return;
+  if (!currentSearchMatches.length) {
+    if (currentSearchMode === "catalog") {
+      setSearchMessage(hasMoreCatalogPages
+        ? "No shows were returned from this catalog page. Try loading results again."
+        : "No shows were returned from the TVMaze catalog.");
+    }
+    return;
+  }
   if (!filteredMatches.length) {
     const source = currentSearchMode === "catalog"
-      ? "the first TVMaze catalog page"
+      ? "the catalog pages loaded so far"
       : "the title search results";
-    setSearchMessage(`No shows match those filters in ${source}.`, "error");
+    const more = currentSearchMode === "catalog" && hasMoreCatalogPages
+      ? " Load more results to keep browsing."
+      : currentSearchMode === "catalog"
+        ? " No more catalog pages are available."
+        : "";
+    setSearchMessage(`No shows match those filters in ${source}.${more}`);
     return;
   }
   const message = currentSearchMode === "catalog"
-    ? `Showing ${filteredMatches.length} of ${currentSearchMatches.length} shows from the first TVMaze catalog page.${prioritizeCollectionGenres ? " Prioritized by genres in Your collection." : ""} Choose a show.`
+    ? `Showing ${filteredMatches.length} matches from ${nextCatalogPage} catalog page${nextCatalogPage === 1 ? "" : "s"} loaded.${prioritizeCollectionGenres ? " Prioritized by genres in Your collection." : ""} ${hasMoreCatalogPages ? "Select a show or load more results." : "Select a show."}`
     : `Showing ${filteredMatches.length} of ${currentSearchMatches.length} matches. Choose a show.`;
   setSearchMessage(message);
 }
@@ -358,7 +406,7 @@ function applySearchFilters() {
 function handleFilterChange() {
   const hasFilters = Boolean(genreFilter.value || ratingFilter.value);
   if (!searchInput.value.trim() && hasFilters &&
-      (currentSearchMode !== "catalog" || !currentSearchMatches.length)) {
+      (currentSearchMode !== "catalog" || !catalogBrowseStarted)) {
     searchForm.requestSubmit();
     return;
   }
@@ -377,25 +425,27 @@ async function handleSearch(event) {
 
   searchButton.disabled = true;
   currentSearchMatches = [];
-  renderSearchResults([]);
   currentSearchMode = query ? "title" : "catalog";
-  setSearchMessage(query
-    ? `Searching TVMaze for “${query}”…`
-    : "Browsing TVMaze shows with your selected filters…"
-  );
+  catalogBrowseStarted = false;
+  hasMoreCatalogPages = false;
+  catalogPageLoading = false;
+  nextCatalogPage = 0;
+  renderSearchResults([]);
+  setSearchMessage(query ? `Searching TVMaze for “${query}”…` : "Loading TVMaze catalog page 1…");
   try {
-    const matches = query
-      ? await fetchJson(`${API_ROOT}/search/shows?q=${encodeURIComponent(query)}`)
-      : (await loadShowCatalog()).map(show => ({ show }));
-    currentSearchMatches = matches;
-    if (!matches.length) {
-      setSearchMessage(query
-        ? `No TVMaze shows found for “${query}”.`
-        : "No shows were returned from the TVMaze catalog.",
-      "error");
-      return;
+    if (!query) {
+      hasMoreCatalogPages = true;
+      await loadNextCatalogPage();
+    } else {
+      currentSearchMatches = await fetchJson(
+        `${API_ROOT}/search/shows?q=${encodeURIComponent(query)}`
+      );
+      if (!currentSearchMatches.length) {
+        setSearchMessage(`No TVMaze shows found for “${query}”.`, "error");
+        return;
+      }
+      applySearchFilters();
     }
-    applySearchFilters();
   } catch (error) {
     currentSearchMatches = [];
     setSearchMessage(error.message || "Could not search TVMaze. Try again.", "error");
@@ -566,6 +616,52 @@ function loadShowCatalog() {
     });
   }
   return showCatalogRequest;
+}
+
+/** Reuse the cached configured catalog page and fetch other pages as needed. */
+function loadCatalogPage(page) {
+  return page === APP_CONFIG.catalogPage
+    ? loadShowCatalog()
+    : fetchJson(`${API_ROOT}/shows?page=${page}`);
+}
+
+/** Load exactly one next catalog page when the user requests more results. */
+async function loadNextCatalogPage() {
+  if (!hasMoreCatalogPages || catalogPageLoading) return;
+
+  catalogPageLoading = true;
+  renderSearchResults(getFilteredMatches().filteredMatches);
+  setSearchMessage(`Loading TVMaze catalog page ${nextCatalogPage + 1}…`);
+  try {
+    if (nextCatalogPage > 0) {
+      await new Promise(resolve => setTimeout(resolve, APP_CONFIG.catalogPageDelayMs));
+    }
+    const shows = await loadCatalogPage(nextCatalogPage);
+    if (!Array.isArray(shows)) {
+      throw new Error(`TVMaze returned invalid catalog data for page ${nextCatalogPage}.`);
+    }
+    if (!shows.length) {
+      hasMoreCatalogPages = false;
+    } else {
+      currentSearchMatches.push(...shows.map(show => ({ show })));
+      nextCatalogPage += 1;
+    }
+    catalogBrowseStarted = true;
+    applySearchFilters();
+  } catch (error) {
+    if (error instanceof ApiHttpError && error.status === 404) {
+      hasMoreCatalogPages = false;
+      catalogBrowseStarted = true;
+      applySearchFilters();
+    } else {
+      catalogBrowseStarted = true;
+      renderSearchResults(getFilteredMatches().filteredMatches);
+      setSearchMessage(error.message || "Could not load more TVMaze shows. Try again.", "error");
+    }
+  } finally {
+    catalogPageLoading = false;
+    renderSearchResults(getFilteredMatches().filteredMatches);
+  }
 }
 
 /** Show the highest-rated running series from TVMaze’s catalog page. */

@@ -15,7 +15,8 @@ Whats on is a lightweight, cinema-inspired TV-show finder built with HTML, CSS, 
 - **Cinema-inspired polish:** Spotlight gradients, poster hover effects, gold focus states, and motion that respects reduced-motion preferences.
 - **Title search:** Search for a show and select a result to open its details without losing the results list.
 - **Independent filters:** Filter by genre, minimum rating, or both. With no title entered, choosing either filter starts a catalog browse automatically.
-- **Personalized rating results:** Filter-only results use TVMaze's first show-catalog page. When favourites are saved, rating-filter results prioritize shows sharing their genres, then sort by rating.
+- **Paged filters:** Filter-only browsing displays matches from the first TVMaze catalog page, then loads each next page when the user selects **More results**.
+- **Personalized rating results:** When favourites are saved, rating-filter results prioritize shows sharing their genres, then sort by rating.
 - **Show details:** View TVMaze rating, series status, channel or streaming platform, summary, main cast, and next episode when one is listed.
 - **Recommendations:** Discover up to four shows selected by shared genres and TVMaze rating.
 - **Favourites:** Save or remove a show directly from a search result or from its details panel. Open saved shows again from the collection.
@@ -23,11 +24,11 @@ Whats on is a lightweight, cinema-inspired TV-show finder built with HTML, CSS, 
 
 ## Configuration
 
-Edit [`config.json`](./config.json) to change the TVMaze API root, catalog page, favourite storage key, result limits, genre choices, and minimum-rating choices. The app loads and validates this file when it starts; configuration errors are shown in the search status.
+Edit [`config.json`](./config.json) to change the TVMaze API root, catalog page, minimum delay between catalog-page requests, favourite storage key, result limits, genre choices, and minimum-rating choices. The app loads and validates this file when it starts; configuration errors are shown in the search status.
 
 ## Data and limitations
 
-- The top-rated list and filter-only browsing use only the **first page** of TVMaze's show catalog, so they do not represent every show in TVMaze.
+- Filter-only browsing loads catalog pages on demand. The top-rated list and recommendations use only the configured catalog page (page 0 by default).
 - A show must have a numeric TVMaze rating to appear in the top-rated list or meet a minimum-rating filter.
 - “Currently airing” means TVMaze marks the show's status as `Running`.
 - TVMaze's public API does not provide review text. The app links to TVMaze rather than inventing or mislabeling reviews.

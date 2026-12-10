@@ -208,6 +208,21 @@ h1 span { color: var(--accent); }
   border-color: var(--accent);
   background: #38282b;
 }
+.load-more-results {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #2b2023;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 750;
+}
+.load-more-results:hover:not(:disabled) { border-color: var(--accent); background: #38282b; }
+.load-more-results:disabled { cursor: wait; opacity: .7; }
 /* Search results and the selected-show drawer. */
 body.details-open .shell {
   width: min(1120px, calc(100% - 48px - min(500px, 42vw)));

@@ -1,6 +1,7 @@
 {
   "apiRoot": "https://api.tvmaze.com",
   "catalogPage": 0,
+  "catalogPageDelayMs": 550,
   "favoritesStorageKey": "whats-on-favorites",
   "topRatedLimit": 5,
   "recommendationLimit": 4,
