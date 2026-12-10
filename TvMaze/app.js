@@ -80,14 +80,27 @@ let currentSearchMatches = [];
 let currentSearchMode = "title";
 let favoriteStorageError = "";
 
-// API access and reusable DOM helpers.
-/** Fetch JSON from TVMaze and turn HTTP failures into useful messages. */
+// TVMAZE API ERROR HANDLING: network, HTTP status, and JSON parsing failures.
+/** Fetch TVMaze JSON and distinguish network, HTTP, and response-format errors. */
 async function fetchJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`TVMaze request failed (${response.status}).`);
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    const details = error instanceof Error ? error.message : "Unknown network error.";
+    throw new Error(`Could not reach the TVMaze API. ${details}`);
   }
-  return response.json();
+
+  if (!response.ok) {
+    throw new Error(`TVMaze API request failed (${response.status} ${response.statusText}).`);
+  }
+
+  try {
+    return await response.json();
+  } catch (error) {
+    const details = error instanceof Error ? error.message : "Unknown response error.";
+    throw new Error(`TVMaze returned an unreadable JSON response. ${details}`);
+  }
 }
 
 /** Create a text-only element so API values are never treated as markup. */
