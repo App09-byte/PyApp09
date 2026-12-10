@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f0">
+  <title>Whats on</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #20231f;
+      background: #f5f5f0;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #20231f;
+      --muted: #72766e;
+      --line: #e4e5dd;
+      --paper: #fff;
+      --accent: #c9f36a;
+      --deep: #202b1c;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+    [hidden] { display: none !important; }
+
+    .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--deep);
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .brand-name { font-size: 17px; font-weight: 750; letter-spacing: -0.04em; }
+    .source-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .source-label:hover { color: var(--ink); }
+
+    .intro { padding: 78px 0 42px; text-align: center; }
+    .eyebrow {
+      margin: 0 0 16px;
+      color: #62685c;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 760px;
+      margin: 0 auto;
+      font-size: clamp(42px, 7vw, 72px);
+      font-weight: 680;
+      letter-spacing: -.075em;
+      line-height: .98;
+    }
+    h1 span { color: #738a43; }
+    .intro-copy {
+      max-width: 480px;
+      margin: 20px auto 28px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .search-wrap { position: relative; max-width: 590px; margin: 0 auto; text-align: left; }
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px;
+      border: 1px solid #dedfd7;
+      border-radius: 15px;
+      background: var(--paper);
+      box-shadow: 0 12px 34px #2c35140a;
+    }
+    .search-icon { width: 20px; height: 20px; margin-left: 10px; color: #83877e; flex: none; }
+    .search-input {
+      width: 100%;
+      min-width: 0;
+      height: 46px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .search-input::placeholder { color: #999d94; }
+    .search-input:focus-visible { outline: 2px solid #8aa84a; outline-offset: 3px; border-radius: 4px; }
+    .search-button {
+      min-width: 102px;
+      height: 46px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--deep);
+      color: white;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background .2s, transform .2s;
+    }
+    .search-button:hover { background: #35452d; transform: translateY(-1px); }
+    .search-button:disabled { cursor: wait; opacity: .65; transform: none; }
+    .filter-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .filter-field { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+    .filter-field span {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .04em;
+    }
+    .filter-field select {
+      width: 100%;
+      min-width: 0;
+      height: 39px;
+      padding: 0 9px;
+      border: 1px solid #dedfd7;
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+    }
+    .filter-field select:focus-visible { outline: 2px solid #8aa84a; outline-offset: 2px; }
+    .search-message {
+      min-height: 20px;
+      margin: 10px 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .search-message[data-kind="error"] { color: #a63c32; }
+    .search-results {
+      position: absolute;
+      z-index: 5;
+      top: calc(100% + 10px);
+      right: 0;
+      left: 0;
+      max-height: 360px;
+      overflow: auto;
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      box-shadow: 0 18px 48px #22291b1c;
+    }
+    .search-result-item { display: flex; align-items: center; gap: 5px; border-radius: 11px; }
+    .search-result-item .show-option { width: auto; min-width: 0; flex: 1; }
+    .search-favorite {
+      flex: none;
+      padding: 8px 9px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: #586d35;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .search-favorite:hover, .search-favorite[aria-pressed="true"] {
+      border-color: #d3e6ab;
+      background: #f0f6e5;
+    }
+    body.details-open .shell {
+      width: min(1120px, calc(100% - 48px - min(500px, 42vw)));
+      margin-right: auto;
+      margin-left: 24px;
+    }
+    #show-details {
+      position: fixed;
+      z-index: 20;
+      inset: 0 0 0 auto;
+      width: min(500px, 42vw);
+      max-height: 100vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 22px;
+      border-left: 1px solid var(--line);
+      background: var(--paper);
+      box-shadow: -16px 0 50px #22291b1c;
+    }
+    .details-drawer-header {
+      position: sticky;
+      z-index: 2;
+      top: -22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: -22px -22px 18px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .details-drawer-header h2 { margin: 4px 0 0; font-size: 17px; }
+    .details-close {
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .details-close:hover { background: #f1f3eb; }
+    #show-details .show-card { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 16px; }
+    #show-details .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    #show-details .lower-grid { grid-template-columns: 1fr; }
+    #show-name:focus { outline: 0; }
+    .show-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 10px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: background .15s;
+    }
+    .show-option:hover, .show-option:focus-visible { outline: 0; background: #f1f3eb; }
+    .show-option__art {
+      width: 42px;
+      height: 58px;
+      display: grid;
+      flex: none;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 7px;
+      background: #e9ecdf;
+      color: #76815f;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .show-option__art img { width: 100%; height: 100%; object-fit: cover; }
+    .show-option__details { min-width: 0; }
+    .show-option__name {
+      display: block;
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 750;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .show-option__meta {
+      display: block;
+      overflow: hidden;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .show-option__arrow { margin-left: auto; color: #90958b; font-size: 18px; }
+
+    main { padding: 4px 0 72px; }
+    .main-layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+    }
+    .main-content { min-width: 0; }
+    .welcome {
+      min-height: 210px;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      border: 1px dashed #d8dbd0;
+      border-radius: var(--radius);
+      color: var(--muted);
+      text-align: center;
+    }
+    .welcome-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 13px;
+      border-radius: 14px;
+      background: #e9eddf;
+      color: #697d40;
+      font-size: 19px;
+    }
+    .welcome strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 14px; }
+    .welcome p { margin: 0; font-size: 13px; }
+    .favorites-panel {
+      position: sticky;
+      top: 20px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      margin-bottom: 0;
+    }
+    .favorite-count {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #f0f2e9;
+      color: #68724f;
+      font-size: 10px;
+      font-weight: 750;
+    }
+    .favorites-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 9px;
+    }
+    .favorite-item {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px;
+      border: 1px solid #ecece6;
+      border-radius: 13px;
+    }
+    .favorite-item .show-option { min-width: 0; flex: 1; padding: 5px; }
+    .favorite-remove {
+      padding: 7px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 10px;
+    }
+    .favorite-remove:hover { background: #f4e9e5; color: #9c483b; }
+    .favorite-privacy { margin: 13px 0 0; color: var(--muted); font-size: 10px; }
+    .favorite-feedback { margin: 12px 0 0; color: #a63c32; font-size: 12px; }
+
+    .show-card {
+      display: grid;
+      grid-template-columns: 196px minmax(0, 1fr);
+      gap: 34px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 12px 38px #2c351409;
+    }
+    .poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #e8eddb, #d6dfc4);
+      color: #718050;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .poster img { width: 100%; height: 100%; object-fit: cover; }
+    .show-information { display: flex; flex-direction: column; align-items: flex-start; }
+    .show-heading { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .show-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #eef4e2;
+      color: #536b2e;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .show-status::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+    .show-status[data-status="ended"] { background: #f0f0ed; color: #72766e; }
+    .show-status[data-status="in development"] { background: #fff1d9; color: #9a6b22; }
+    .favorite-toggle {
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: #586d35;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .favorite-toggle:hover, .favorite-toggle[aria-pressed="true"] {
+      border-color: #d3e6ab;
+      background: #f0f6e5;
+    }
+    .favorite-toggle:disabled { cursor: not-allowed; opacity: .55; }
+    .show-title {
+      margin: 18px 0 7px;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 680;
+      letter-spacing: -.065em;
+      line-height: 1.04;
+    }
+    .show-meta { margin: 0; color: var(--muted); font-size: 12px; }
+    .genre-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 17px 0; }
+    .genre {
+      padding: 6px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #53584f;
+      font-size: 10px;
+      font-weight: 650;
+    }
+    .show-summary {
+      max-width: 680px;
+      margin: 0;
+      color: #565b52;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+    .tvmaze-link {
+      display: inline-flex;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 21px;
+      color: #536b2e;
+      font-size: 12px;
+      font-weight: 750;
+      text-decoration: none;
+    }
+    .tvmaze-link:hover { text-decoration: underline; }
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .fact, .panel {
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--paper);
+    }
+    .fact { min-height: 112px; padding: 18px 20px; }
+    .fact-label, .panel-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .fact-value {
+      display: block;
+      margin-top: 12px;
+      color: var(--ink);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -.04em;
+    }
+    .fact-note { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .lower-grid { display: grid; grid-template-columns: .9fr 1.4fr; gap: 14px; }
+    .panel { min-width: 0; padding: 22px; }
+    .panel-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .panel h2 { margin: 5px 0 0; font-size: 19px; font-weight: 700; letter-spacing: -.045em; }
+    .panel-content { color: #5e6359; font-size: 13px; line-height: 1.65; }
+    .review-note {
+      padding: 15px;
+      border-radius: 12px;
+      background: #f5f6f1;
+    }
+    .review-note p { margin: 0 0 13px; }
+    .review-note a { color: #536b2e; font-weight: 750; text-decoration: none; }
+    .review-note a:hover { text-decoration: underline; }
+    .recommendation-note { margin: -10px 0 16px; color: var(--muted); font-size: 11px; }
+    .recommendations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .recommendations .show-option {
+      min-height: 78px;
+      border: 1px solid #ecece6;
+      background: #fff;
+    }
+    .recommendations .show-option:hover { border-color: #c7d2ae; background: #f7f9f2; }
+    .recommendations .show-option__art { width: 38px; height: 54px; }
+    .recommendations .show-option__name { font-size: 12px; }
+    .recommendations .show-option__meta { font-size: 10px; }
+    .empty-note { margin: 0; color: var(--muted); font-size: 12px; }
+    .footer {
+      padding: 20px 0 32px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+    .footer a { color: #586d35; font-weight: 700; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 720px) {
+      .shell { width: min(100% - 32px, 560px); }
+      body.details-open .shell { width: min(100% - 32px, 560px); margin: 0 auto; }
+      #show-details { width: 100%; padding: 16px; }
+      .details-drawer-header { top: -16px; margin: -16px -16px 16px; padding: 12px 16px; }
+      .main-layout { grid-template-columns: 1fr; gap: 0; }
+      .favorites-panel { position: static; max-height: none; margin-bottom: 14px; }
+      .intro { padding: 58px 0 32px; }
+      .show-card { grid-template-columns: 124px minmax(0, 1fr); gap: 20px; padding: 18px; }
+      .show-title { margin-top: 12px; font-size: 34px; }
+      .show-summary { font-size: 13px; }
+      .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .fact { min-height: 100px; padding: 14px 12px; }
+      .fact-value { font-size: 16px; }
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .source-label { font-size: 9px; }
+      .intro { padding-top: 48px; }
+      .intro-copy { font-size: 13px; }
+      .search-button { min-width: 82px; }
+      .filter-controls { grid-template-columns: 1fr; gap: 8px; }
+      .show-card { grid-template-columns: 1fr; }
+      #show-details .show-card { grid-template-columns: 1fr; }
+      .poster { width: 112px; }
+      .show-information { align-items: flex-start; }
+      .show-title { font-size: 36px; }
+      .recommendations { grid-template-columns: 1fr; }
+      .panel { padding: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <a class="brand" href="#" aria-label="Whats on home">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span class="brand-name">Whats on</span>
+    </a>
+    <a class="source-label" href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">
+      Powered by TVMaze
+    </a>
+  </header>
+
+  <section class="intro shell" aria-labelledby="page-title">
+    <p class="eyebrow">Your next show starts here</p>
+    <h1 id="page-title">Find your next <span>great watch.</span></h1>
+    <p class="intro-copy">
+      Search a series or browse by genre and minimum rating to find your next great watch.
+    </p>
+    <div class="search-wrap">
+      <form class="search-form" id="search-form" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+          <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <input
+          class="search-input"
+          id="search-input"
+          type="search"
+          placeholder="Search a TV show, e.g. Severance"
+          autocomplete="off"
+          aria-label="TV show name"
+          aria-controls="search-results"
+          aria-expanded="false"
+        >
+        <button class="search-button" id="search-button" type="submit">Search</button>
+      </form>
+      <div class="filter-controls" role="group" aria-label="Filter search results">
+        <label class="filter-field" for="genre-filter">
+          <span>Genre</span>
+          <select id="genre-filter">
+            <option value="">Any genre</option>
+            <option>Action</option>
+            <option>Adventure</option>
+            <option>Anime</option>
+            <option>Children</option>
+            <option>Comedy</option>
+            <option>Crime</option>
+            <option>DIY</option>
+            <option>Drama</option>
+            <option>Espionage</option>
+            <option>Family</option>
+            <option>Fantasy</option>
+            <option>Food</option>
+            <option>History</option>
+            <option>Horror</option>
+            <option>Legal</option>
+            <option>Medical</option>
+            <option>Music</option>
+            <option>Mystery</option>
+            <option>Nature</option>
+            <option>Romance</option>
+            <option>Science-Fiction</option>
+            <option>Sports</option>
+            <option>Supernatural</option>
+            <option>Thriller</option>
+            <option>War</option>
+            <option>Western</option>
+          </select>
+        </label>
+        <label class="filter-field" for="rating-filter">
+          <span>Minimum rating</span>
+          <select id="rating-filter">
+            <option value="">Any rating</option>
+            <option value="5">5+</option>
+            <option value="6">6+</option>
+            <option value="7">7+</option>
+            <option value="8">8+</option>
+          </select>
+        </label>
+      </div>
+      <p class="search-message" id="search-message" role="status" aria-live="polite">
+        Enter a title or choose a genre or minimum rating to browse.
+      </p>
+      <div class="search-results" id="search-results" role="region" aria-label="TV show search results" hidden></div>
+    </div>
+  </section>
+
+  <main class="shell main-layout">
+    <aside class="panel favorites-panel" aria-labelledby="favorites-title">
+      <div class="panel-heading">
+        <div>
+          <span class="panel-label">Your collection</span>
+          <h2 id="favorites-title">Favourite shows</h2>
+        </div>
+        <span class="favorite-count" id="favorites-count">0 saved</span>
+      </div>
+      <p class="empty-note" id="favorites-empty">
+        Save a show to keep it close. Your favourites stay in this browser.
+      </p>
+      <div class="favorites-list" id="favorites-list"></div>
+      <p class="favorite-feedback" id="favorites-feedback" role="status" aria-live="polite" hidden></p>
+      <p class="favorite-privacy">Saved locally on this device; no account needed.</p>
+    </aside>
+
+    <div class="main-content">
+      <section class="welcome" id="welcome">
+        <div>
+          <span class="welcome-icon" aria-hidden="true">✦</span>
+          <strong>A little more certainty. A lot less scrolling.</strong>
+          <p>Search for a series and we’ll gather the details in one place.</p>
+        </div>
+      </section>
+    </div>
+
+    <section id="show-details" aria-labelledby="details-panel-title" aria-live="polite" hidden>
+      <header class="details-drawer-header">
+        <div>
+          <span class="panel-label">Show details</span>
+          <h2 id="details-panel-title">Selected show</h2>
+        </div>
+        <button class="details-close" id="close-details" type="button">Close</button>
+      </header>
+      <article class="show-card">
+        <div class="poster" id="show-poster" aria-label="Show poster"></div>
+        <div class="show-information">
+          <div class="show-heading">
+            <span class="show-status" id="show-status"></span>
+            <button class="favorite-toggle" id="favorite-toggle" type="button" aria-pressed="false">
+              ♡ Save show
+            </button>
+          </div>
+          <h2 class="show-title" id="show-name" tabindex="-1"></h2>
+          <p class="show-meta" id="show-meta"></p>
+          <div class="genre-list" id="show-genres" aria-label="Genres"></div>
+          <p class="show-summary" id="show-summary"></p>
+          <a class="tvmaze-link" id="show-link" target="_blank" rel="noopener noreferrer">
+            View on TVMaze <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
+
+      <section class="facts" aria-label="Show information">
+        <article class="fact">
+          <span class="fact-label">TVMaze rating</span>
+          <strong class="fact-value" id="show-rating">—</strong>
+          <span class="fact-note">Out of 10</span>
+        </article>
+        <article class="fact">
+          <span class="fact-label">Series status</span>
+          <strong class="fact-value" id="status-value">—</strong>
+          <span class="fact-note">Current TVMaze listing</span>
+        </article>
+        <article class="fact">
+          <span class="fact-label">Channel / platform</span>
+          <strong class="fact-value" id="show-channel">—</strong>
+          <span class="fact-note" id="channel-type">TVMaze listing</span>
+        </article>
+        <article class="fact">
+          <span class="fact-label">Next episode</span>
+          <strong class="fact-value" id="next-episode-title">—</strong>
+          <span class="fact-note" id="next-episode-date">Checking schedule…</span>
+        </article>
+      </section>
+
+      <div class="lower-grid">
+        <section class="panel" aria-labelledby="reviews-title">
+          <div class="panel-heading">
+            <div>
+              <span class="panel-label">Audience pulse</span>
+              <h2 id="reviews-title">Recent reviews</h2>
+            </div>
+          </div>
+          <div class="panel-content review-note" id="reviews-content"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="recommendations-title">
+          <div class="panel-heading">
+            <div>
+              <span class="panel-label">If you liked this</span>
+              <h2 id="recommendations-title">You might also like</h2>
+            </div>
+          </div>
+          <p class="recommendation-note">Picked from TVMaze by shared genres.</p>
+          <div class="recommendations" id="recommendations"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Show information and ratings provided by <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">TVMaze</a>.
+    Recommendations are based on shared genres.
+  </footer>
+
+  <script>
+    const API_ROOT = "https://api.tvmaze.com";
+    const searchForm = document.getElementById("search-form");
+    const searchInput = document.getElementById("search-input");
+    const searchButton = document.getElementById("search-button");
+    const searchMessage = document.getElementById("search-message");
+    const searchResults = document.getElementById("search-results");
+    const genreFilter = document.getElementById("genre-filter");
+    const ratingFilter = document.getElementById("rating-filter");
+    const welcome = document.getElementById("welcome");
+    const showDetails = document.getElementById("show-details");
+    const closeDetailsButton = document.getElementById("close-details");
+    const favoriteToggle = document.getElementById("favorite-toggle");
+    const favoriteCount = document.getElementById("favorites-count");
+    const favoriteEmpty = document.getElementById("favorites-empty");
+    const favoriteList = document.getElementById("favorites-list");
+    const favoriteFeedback = document.getElementById("favorites-feedback");
+    const FAVORITES_KEY = "whats-on-favorites";
+    let activeSelection = 0;
+    let showCatalogRequest;
+    let selectedShow = null;
+    let favorites = [];
+    let currentSearchMatches = [];
+    let currentSearchMode = "title";
+    let favoriteStorageError = "";
+
+    /** Fetch JSON from TVMaze and turn HTTP failures into useful messages. */
+    async function fetchJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`TVMaze request failed (${response.status}).`);
+      }
+      return response.json();
+    }
+
+    /** Create a text-only element so API values are never treated as markup. */
+    function createElement(tagName, className = "", text = "") {
+      const element = document.createElement(tagName);
+      if (className) element.className = className;
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    /** Update the live search status and its visual state. */
+    function setSearchMessage(message, kind = "") {
+      searchMessage.textContent = message;
+      searchMessage.dataset.kind = kind;
+    }
+
+    /** Turn an optional TVMaze summary into readable, safe plain text. */
+    function plainSummary(summary) {
+      return new DOMParser().parseFromString(summary || "", "text/html")
+        .body.textContent.trim();
+    }
+
+    /** Build a reusable selectable result for searches and recommendations. */
+    function createShowOption(show, className) {
+      const button = createElement("button", `show-option ${className}`);
+      button.type = "button";
+      button.setAttribute("aria-label", `Select ${show.name}`);
+
+      const artwork = createElement("span", "show-option__art", "TV");
+      if (show.image?.medium) {
+        const image = createElement("img");
+        image.src = show.image.medium;
+        image.alt = "";
+        image.loading = "lazy";
+        artwork.replaceChildren(image);
+      }
+
+      const details = createElement("span", "show-option__details");
+      const name = createElement("span", "show-option__name", show.name);
+      const year = show.premiered ? show.premiered.slice(0, 4) : "Year unknown";
+      const genres = show.genres?.slice(0, 2).join(" · ") || "Genre not listed";
+      const meta = createElement("span", "show-option__meta", `${year} · ${genres}`);
+      details.append(name, meta);
+      button.append(artwork, details, createElement("span", "show-option__arrow", "›"));
+      button.addEventListener("click", () => selectShow(show));
+      return button;
+    }
+
+    /** Build a search result with separate controls to open or save the show. */
+    function createSearchResult(show) {
+      const item = createElement("div", "search-result-item");
+      const selectButton = createShowOption(show, "search-result");
+      const isSaved = favorites.some(favorite => favorite.id === show.id);
+      const favoriteButton = createElement(
+        "button",
+        "search-favorite",
+        isSaved ? "♥ Saved" : "♡ Save"
+      );
+      favoriteButton.type = "button";
+      favoriteButton.setAttribute("aria-pressed", String(isSaved));
+      favoriteButton.setAttribute(
+        "aria-label",
+        `${isSaved ? "Remove" : "Add"} ${show.name} ${isSaved ? "from" : "to"} favourites`
+      );
+      favoriteButton.addEventListener("click", () => {
+        toggleFavorite(show);
+        const nowSaved = favorites.some(favorite => favorite.id === show.id);
+        favoriteButton.textContent = nowSaved ? "♥ Saved" : "♡ Save";
+        favoriteButton.setAttribute("aria-pressed", String(nowSaved));
+        favoriteButton.setAttribute(
+          "aria-label",
+          `${nowSaved ? "Remove" : "Add"} ${show.name} ${nowSaved ? "from" : "to"} favourites`
+        );
+      });
+      item.append(selectButton, favoriteButton);
+      return item;
+    }
+
+    /** Load saved shows and keep storage errors visible instead of ignoring them. */
+    function loadFavorites() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+        if (!Array.isArray(saved) || saved.some(show =>
+          !show || !Number.isInteger(show.id) || typeof show.name !== "string"
+        )) {
+          throw new Error("Saved show data is invalid.");
+        }
+        return saved;
+      } catch {
+        favoriteStorageError = "Saved shows could not be loaded from this browser.";
+        return [];
+      }
+    }
+
+    /** Keep only the show details needed to restore a saved selection. */
+    function favoriteRecord(show) {
+      return {
+        id: show.id,
+        name: show.name,
+        url: show.url,
+        image: show.image,
+        genres: show.genres,
+        status: show.status,
+        premiered: show.premiered,
+        type: show.type,
+        network: show.network,
+        webChannel: show.webChannel,
+        rating: show.rating,
+        summary: show.summary,
+        _links: { nextepisode: show._links?.nextepisode }
+      };
+    }
+
+    /** Update the save control to match whether the selected show is saved. */
+    function updateFavoriteToggle(show) {
+      const saved = favorites.some(favorite => favorite.id === show.id);
+      favoriteToggle.textContent = saved ? "♥ Saved" : "♡ Save show";
+      favoriteToggle.setAttribute("aria-pressed", String(saved));
+    }
+
+    /** Render saved shows with controls to reopen or remove each one. */
+    function renderFavorites() {
+      favoriteCount.textContent = `${favorites.length} saved`;
+      favoriteEmpty.hidden = favorites.length > 0;
+      favoriteList.hidden = favorites.length === 0;
+      favoriteList.replaceChildren(...favorites.map(show => {
+        const item = createElement("article", "favorite-item");
+        const openButton = createShowOption(show, "favorite-option");
+        const removeButton = createElement("button", "favorite-remove", "Remove");
+        removeButton.type = "button";
+        removeButton.setAttribute("aria-label", `Remove ${show.name} from favourites`);
+        removeButton.addEventListener("click", () => removeFavorite(show.id));
+        item.append(openButton, removeButton);
+        return item;
+      }));
+      favoriteFeedback.textContent = favoriteStorageError;
+      favoriteFeedback.hidden = !favoriteStorageError;
+    }
+
+    /** Persist a complete updated list and report browser-storage failures. */
+    function persistFavorites(updatedFavorites) {
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(updatedFavorites));
+        favorites = updatedFavorites;
+        favoriteStorageError = "";
+      } catch {
+        favoriteStorageError = "Favourite changes could not be saved in this browser.";
+      }
+      renderFavorites();
+      if (selectedShow) updateFavoriteToggle(selectedShow);
+    }
+
+    /** Add the selected show to favourites or remove it when already saved. */
+    function toggleFavorite(show) {
+      const isSaved = favorites.some(favorite => favorite.id === show.id);
+      const updatedFavorites = isSaved
+        ? favorites.filter(favorite => favorite.id !== show.id)
+        : [favoriteRecord(show), ...favorites];
+      persistFavorites(updatedFavorites);
+    }
+
+    /** Remove a saved show from the browser’s local favourites list. */
+    function removeFavorite(showId) {
+      persistFavorites(favorites.filter(show => show.id !== showId));
+    }
+
+    /** Display matching TVMaze shows and let the user choose the exact series. */
+    function renderSearchResults(matches) {
+      searchResults.replaceChildren(
+        ...matches.map(({ show }) => createSearchResult(show))
+      );
+      searchResults.hidden = matches.length === 0;
+      searchInput.setAttribute("aria-expanded", String(matches.length > 0));
+    }
+
+    /** Filter the current title matches or catalog results by genre and rating. */
+    function applySearchFilters() {
+      const genre = genreFilter.value;
+      const minimumRating = Number(ratingFilter.value) || 0;
+      const filteredMatches = currentSearchMatches.filter(({ show }) => {
+        const genreMatches = !genre || show.genres?.includes(genre);
+        const ratingMatches = !minimumRating ||
+          (typeof show.rating?.average === "number" && show.rating.average >= minimumRating);
+        return genreMatches && ratingMatches;
+      });
+      if (currentSearchMode === "catalog") {
+        filteredMatches.sort((first, second) =>
+          (second.show.rating?.average || 0) - (first.show.rating?.average || 0)
+        );
+      }
+
+      renderSearchResults(filteredMatches);
+      if (!currentSearchMatches.length) return;
+      if (!filteredMatches.length) {
+        const source = currentSearchMode === "catalog"
+          ? "the first TVMaze catalog page"
+          : "the title search results";
+        setSearchMessage(`No shows match those filters in ${source}.`, "error");
+        return;
+      }
+      const message = currentSearchMode === "catalog"
+        ? `Showing ${filteredMatches.length} of ${currentSearchMatches.length} shows from the first TVMaze catalog page. Choose a show.`
+        : `Showing ${filteredMatches.length} of ${currentSearchMatches.length} matches. Choose a show.`;
+      setSearchMessage(message);
+    }
+
+    /** Search titles or browse the TVMaze catalog using the selected filters. */
+    async function handleSearch(event) {
+      event.preventDefault();
+      const query = searchInput.value.trim();
+      const hasFilters = Boolean(genreFilter.value || ratingFilter.value);
+      if (!query && !hasFilters) {
+        setSearchMessage("Enter a title or choose a genre or minimum rating.", "error");
+        return;
+      }
+
+      searchButton.disabled = true;
+      currentSearchMatches = [];
+      renderSearchResults([]);
+      currentSearchMode = query ? "title" : "catalog";
+      setSearchMessage(query
+        ? `Searching TVMaze for “${query}”…`
+        : "Browsing TVMaze shows with your selected filters…"
+      );
+      try {
+        const matches = query
+          ? await fetchJson(`${API_ROOT}/search/shows?q=${encodeURIComponent(query)}`)
+          : (await loadShowCatalog()).map(show => ({ show }));
+        currentSearchMatches = matches;
+        if (!matches.length) {
+          setSearchMessage(query
+            ? `No TVMaze shows found for “${query}”.`
+            : "No shows were returned from the TVMaze catalog.",
+          "error");
+          return;
+        }
+        applySearchFilters();
+      } catch (error) {
+        currentSearchMatches = [];
+        setSearchMessage(error.message || "Could not search TVMaze. Try again.", "error");
+      } finally {
+        searchButton.disabled = false;
+      }
+    }
+
+    /** Render the selected show’s main details and rating. */
+    function renderShow(show) {
+      selectedShow = show;
+      updateFavoriteToggle(show);
+      const poster = document.getElementById("show-poster");
+      poster.replaceChildren();
+      if (show.image?.original || show.image?.medium) {
+        const image = createElement("img");
+        image.src = show.image.original || show.image.medium;
+        image.alt = `Poster for ${show.name}`;
+        poster.append(image);
+      } else {
+        poster.textContent = "No poster";
+      }
+
+      const status = document.getElementById("show-status");
+      status.textContent = show.status || "Status unknown";
+      status.dataset.status = (show.status || "").toLowerCase();
+      document.getElementById("show-name").textContent = show.name;
+
+      const metadata = [show.premiered?.slice(0, 4), show.type]
+        .filter(Boolean)
+        .join(" · ");
+      document.getElementById("show-meta").textContent = metadata;
+      const channel = show.network?.name || show.webChannel?.name;
+      document.getElementById("show-channel").textContent = channel || "Not listed";
+      document.getElementById("channel-type").textContent = show.network
+        ? "Broadcast network"
+        : show.webChannel
+          ? "Streaming platform"
+          : "No channel listed by TVMaze";
+
+      const genres = document.getElementById("show-genres");
+      genres.replaceChildren(
+        ...(show.genres || []).map(genre => createElement("span", "genre", genre))
+      );
+      document.getElementById("show-summary").textContent =
+        plainSummary(show.summary) || "No show description is available.";
+
+      const showLink = document.getElementById("show-link");
+      showLink.href = show.url;
+      document.getElementById("show-rating").textContent =
+        show.rating?.average == null ? "Not rated" : `${show.rating.average} / 10`;
+      document.getElementById("status-value").textContent = show.status || "Unknown";
+      renderReviews(show);
+    }
+
+    /** Explain the TVMaze API’s review limitation and link to its show page. */
+    function renderReviews(show) {
+      const message = createElement(
+        "p",
+        "",
+        "TVMaze’s public API provides show ratings, but it does not provide review text. We won’t invent reviews."
+      );
+      const link = createElement("a", "", "Visit the TVMaze show page");
+      link.href = show.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      const container = document.getElementById("reviews-content");
+      container.replaceChildren(message, link);
+    }
+
+    /** Format episode air details using the browser’s local date and time. */
+    function formatEpisodeAirTime(episode) {
+      if (episode.airstamp) {
+        const date = new Date(episode.airstamp);
+        if (!Number.isNaN(date.getTime())) {
+          return new Intl.DateTimeFormat(undefined, {
+            dateStyle: "medium",
+            timeStyle: "short"
+          }).format(date);
+        }
+      }
+      if (episode.airdate) {
+        const date = new Date(`${episode.airdate}T00:00:00`);
+        const formattedDate = Number.isNaN(date.getTime())
+          ? episode.airdate
+          : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+        return episode.airtime ? `${formattedDate} · ${episode.airtime}` : formattedDate;
+      }
+      return "Date not announced";
+    }
+
+    /** Show the next episode when TVMaze has an upcoming episode link. */
+    function renderNextEpisode(episode, error, loading = false) {
+      const title = document.getElementById("next-episode-title");
+      const date = document.getElementById("next-episode-date");
+      if (loading) {
+        title.textContent = "Checking…";
+        date.textContent = "Loading the TVMaze schedule.";
+        return;
+      }
+      if (error) {
+        title.textContent = "Unavailable";
+        date.textContent = "Could not load the schedule. Try again later.";
+        return;
+      }
+      if (!episode) {
+        title.textContent = "Not scheduled";
+        date.textContent = "TVMaze lists no upcoming episode.";
+        return;
+      }
+
+      const episodeNumber = [episode.season && `S${episode.season}`, episode.number && `E${episode.number}`]
+        .filter(Boolean)
+        .join(" · ");
+      title.textContent = episode.name || "Upcoming episode";
+      date.textContent = [episodeNumber, formatEpisodeAirTime(episode)]
+        .filter(Boolean)
+        .join(" · ");
+    }
+
+    /** Fetch TVMaze’s first show-catalog page once for genre-based suggestions. */
+    function loadShowCatalog() {
+      if (!showCatalogRequest) {
+        showCatalogRequest = fetchJson(`${API_ROOT}/shows?page=0`);
+      }
+      return showCatalogRequest;
+    }
+
+    /** Rank catalog shows by shared genres, then by TVMaze rating. */
+    async function findRecommendations(show) {
+      if (!show.genres?.length) return [];
+      const catalog = await loadShowCatalog();
+      const genres = new Set(show.genres);
+      return catalog
+        .filter(candidate => candidate.id !== show.id)
+        .map(candidate => ({
+          show: candidate,
+          overlap: (candidate.genres || []).filter(genre => genres.has(genre)).length
+        }))
+        .filter(candidate => candidate.overlap > 0)
+        .sort((left, right) =>
+          right.overlap - left.overlap ||
+          (right.show.rating?.average || 0) - (left.show.rating?.average || 0)
+        )
+        .slice(0, 4)
+        .map(candidate => candidate.show);
+    }
+
+    /** Render genre matches or a visible message when suggestions are unavailable. */
+    function renderRecommendations(shows, error, loading = false) {
+      const container = document.getElementById("recommendations");
+      if (loading) {
+        container.replaceChildren(
+          createElement("p", "empty-note", "Finding genre matches in the TVMaze catalog…")
+        );
+        return;
+      }
+      if (error) {
+        container.replaceChildren(
+          createElement("p", "empty-note", "Could not load recommendations. Try selecting the show again.")
+        );
+        return;
+      }
+      if (!shows.length) {
+        container.replaceChildren(
+          createElement("p", "empty-note", "No genre matches are available in the TVMaze catalog.")
+        );
+        return;
+      }
+      container.replaceChildren(
+        ...shows.map(show => createShowOption(show, "recommendation"))
+      );
+    }
+
+    /** Load optional episode and recommendation data without hiding show details. */
+    async function selectShow(show) {
+      const selection = ++activeSelection;
+      welcome.hidden = true;
+      showDetails.hidden = false;
+      document.body.classList.add("details-open");
+      renderShow(show);
+      document.getElementById("show-name").focus({ preventScroll: true });
+      renderNextEpisode(null, false, true);
+      renderRecommendations([], false, true);
+      setSearchMessage(`Showing details for ${show.name}.`);
+
+      const nextEpisodeUrl = show._links?.nextepisode?.href;
+      const [episodeResult, recommendationResult] = await Promise.allSettled([
+        nextEpisodeUrl ? fetchJson(nextEpisodeUrl) : Promise.resolve(null),
+        findRecommendations(show)
+      ]);
+      if (selection !== activeSelection) return;
+
+      renderNextEpisode(
+        episodeResult.status === "fulfilled" ? episodeResult.value : null,
+        episodeResult.status === "rejected"
+      );
+      renderRecommendations(
+        recommendationResult.status === "fulfilled" ? recommendationResult.value : [],
+        recommendationResult.status === "rejected"
+      );
+    }
+
+    /** Close the details drawer and return focus to the search field. */
+    function closeShowDetails() {
+      showDetails.hidden = true;
+      document.body.classList.remove("details-open");
+      welcome.hidden = false;
+      searchInput.focus({ preventScroll: true });
+    }
+
+    /** Close the result list when a user clicks outside the search area. */
+    function closeSearchResults(event) {
+      if (!event.target.closest(".search-wrap") && !event.target.closest("#show-details")) {
+        searchResults.hidden = true;
+        searchInput.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    searchForm.addEventListener("submit", handleSearch);
+    [genreFilter, ratingFilter].forEach(filter => {
+      filter.addEventListener("change", applySearchFilters);
+    });
+    closeDetailsButton.addEventListener("click", closeShowDetails);
+    favoriteToggle.addEventListener("click", () => {
+      if (selectedShow) toggleFavorite(selectedShow);
+    });
+    document.addEventListener("click", closeSearchResults);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !showDetails.hidden) closeShowDetails();
+    });
+    favorites = loadFavorites();
+    renderFavorites();
+  </script>
+</body>
+</html>
