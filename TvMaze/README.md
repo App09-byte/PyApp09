@@ -2,6 +2,13 @@
 
 Whats on is a lightweight, cinema-inspired TV-show finder built with HTML, CSS, and JavaScript. It uses the public [TVMaze API](https://www.tvmaze.com/api) to find shows, browse highly rated series, and display show details in a compact side panel.
 
+## Project files
+
+- [`index.html`](./index.html) contains the page structure.
+- [`styles.css`](./styles.css) contains the theme and responsive layout.
+- [`app.js`](./app.js) contains search, favourites, and show-detail behavior.
+- [`config.json`](./config.json) contains the API, filter, and display settings.
+
 ## Features
 
 - **Top-rated running shows:** A horizontal strip displays the five highest-rated shows marked `Running` by TVMaze.
@@ -13,6 +20,10 @@ Whats on is a lightweight, cinema-inspired TV-show finder built with HTML, CSS, 
 - **Recommendations:** Discover up to four shows selected by shared genres and TVMaze rating.
 - **Favourites:** Save or remove a show directly from a search result or from its details panel. Open saved shows again from the collection.
 - **Responsive layout:** Your collection is a vertical panel at the top left below the Whats on header, beside the search area on desktop. On smaller screens, it stacks above search.
+
+## Configuration
+
+Edit [`config.json`](./config.json) to change the TVMaze API root, catalog page, favourite storage key, result limits, genre choices, and minimum-rating choices. The app loads and validates this file when it starts; configuration errors are shown in the search status.
 
 ## Data and limitations
 
