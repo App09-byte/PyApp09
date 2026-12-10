@@ -1,19 +1,38 @@
 # Whats on
 
-Whats on is a lightweight TV-show finder powered by the public [TVMaze API](https://www.tvmaze.com/api). Search by show title and narrow the matches by genre or minimum rating, or select either filter by itself to browse without a title. Filter-only browsing uses the first page of the TVMaze show catalog; rating-based results prioritize genres from saved shows, followed by rating. Save a show directly from its search result, or select it to open a details side panel while keeping the result list in place. Your saved shows remain in a sticky collection sidebar on desktop and move above the content on smaller screens.
+Whats on is a lightweight, cinema-inspired TV-show finder built with HTML, CSS, and JavaScript. It uses the public [TVMaze API](https://www.tvmaze.com/api) to find shows, browse highly rated series, and display show details in a compact side panel.
 
-The TVMaze public API does not include review text, so the app says so rather than generating or mislabeling reviews. Recommendations are picked from the first page of the TVMaze show catalog by shared genres and rating.
+## Features
 
-Save favourite shows from their details panel. Favourites can be reopened or removed from the collection and are stored locally in the current browser using `localStorage`; they are not synced between devices.
+- **Top-rated running shows:** A horizontal strip displays the five highest-rated shows marked `Running` by TVMaze.
+- **Cinema-inspired polish:** Spotlight gradients, poster hover effects, gold focus states, and motion that respects reduced-motion preferences.
+- **Title search:** Search for a show and select a result to open its details without losing the results list.
+- **Independent filters:** Filter by genre, minimum rating, or both. With no title entered, choosing either filter starts a catalog browse automatically.
+- **Personalized rating results:** Filter-only results use TVMaze's first show-catalog page. When favourites are saved, rating-filter results prioritize shows sharing their genres, then sort by rating.
+- **Show details:** View TVMaze rating, series status, channel or streaming platform, summary, main cast, and next episode when one is listed.
+- **Recommendations:** Discover up to four shows selected by shared genres and TVMaze rating.
+- **Favourites:** Save or remove a show directly from a search result or from its details panel. Open saved shows again from the collection.
+- **Responsive layout:** Your collection is a vertical panel at the top left below the Whats on header, beside the search area on desktop. On smaller screens, it stacks above search.
+
+## Data and limitations
+
+- The top-rated list and filter-only browsing use only the **first page** of TVMaze's show catalog, so they do not represent every show in TVMaze.
+- A show must have a numeric TVMaze rating to appear in the top-rated list or meet a minimum-rating filter.
+- “Currently airing” means TVMaze marks the show's status as `Running`.
+- TVMaze's public API does not provide review text. The app links to TVMaze rather than inventing or mislabeling reviews.
+- Favourites are stored in the current browser with `localStorage`. They are not associated with an account and do not sync across browsers or devices.
+- The app requires an internet connection to load TVMaze data. API or network errors are shown in the interface.
 
 ## Run locally
 
-From this directory, start a local web server:
+No package installation or build step is required. From this directory, start Python's built-in web server:
 
 ```powershell
 python -m http.server 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000) in a browser. The app uses browser `fetch` calls to TVMaze and requires an internet connection.
+Then open [http://localhost:8000](http://localhost:8000) in a browser.
 
-TVMaze data is subject to [TVMaze's terms](https://www.tvmaze.com/terms-of-use).
+## Attribution
+
+Show information and ratings are provided by [TVMaze](https://www.tvmaze.com). See [TVMaze's terms of use](https://www.tvmaze.com/terms-of-use).
